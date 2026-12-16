@@ -10,6 +10,7 @@ import java.net.URLEncoder
 import java.util.UUID
 
 /** Login email pembelian Lynk + jatah gratis, memakai Apps Script yang sama dengan versi web. */
+@SuppressLint("HardwareIds")
 class Akun(private val ctx: Context) {
     companion object {
         const val AUTH_URL = "https://script.google.com/macros/s/AKfycbwIG4Ku6YGV5jhRtpgfTCWgFvpzzQkAtfBKYPQ7EIwrVyIou8dRjlcKXDraBiJ_zdKGNw/exec"
@@ -27,7 +28,6 @@ class Akun(private val ctx: Context) {
         set(v) { pref.edit().putString("email", v).apply() }
 
     /** ID perangkat: ANDROID_ID (tetap walau aplikasi dipasang ulang), cadangan UUID acak. */
-    @SuppressLint("HardwareIds")
     val perangkat: String by lazy {
         val aid = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID)
         if (!aid.isNullOrBlank() && aid != "9774d56d682e549c") "and-$aid"
