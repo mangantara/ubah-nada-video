@@ -259,7 +259,7 @@ go.addEventListener('click',async()=>{if(!file||busy)return;
   $('rinfo').textContent=outName+' · '+fmtMB(outBlob.size);$('result').hidden=false;
  }catch(err){if(w)w.terminate();stat.textContent=friendly(err.message);sub.textContent=err.peak?'Memori mesin puncak '+fmtMB(err.peak):'';log('ERROR '+err.message);window.__result={error:err.message,peakMB:(err.peak||0)/1048576}}
  busy=false;go.disabled=false;go.textContent='Proses lagi';});
-const AUTH_URL=''; // URL /exec dari Apps Script terpisah (apps-script-ubah-nada.gs)
+const AUTH_URL='https://script.google.com/macros/s/AKfycbwIG4Ku6YGV5jhRtpgfTCWgFvpzzQkAtfBKYPQ7EIwrVyIou8dRjlcKXDraBiJ_zdKGNw/exec'; // URL /exec dari Apps Script terpisah (apps-script-ubah-nada.gs)
 const APP_ID='ubah-nada-video';
 const PRODUK='Aplikasi Ubah Nada Video'; // harus sama dengan nama produk di Lynk (kolom Produk di sheet)
 const LYNK_URL='https://lynk.id/'; // ganti dengan link produk di Lynk
