@@ -71,7 +71,7 @@ a.buy:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <main class="w">
 <section id="login" class="login" hidden>
 <h2>Masuk</h2>
-<p class="note" style="margin:0 0 14px">Masukkan email Anda. Akun baru mendapat <b id="lfree">20</b> kali konversi gratis. Kalau sudah membeli di Lynk, pakai email yang sama dengan saat membeli agar aksesnya tanpa batas.</p>
+<p class="note" style="margin:0 0 14px">Masukkan email Anda. Setiap pengguna baru mendapat <b id="lfree">5</b> lagu gratis. Kalau sudah membeli di Lynk, pakai email yang sama dengan saat membeli agar aksesnya tanpa batas.</p>
 <form id="lf"><label for="lemail">Email</label><input type="email" id="lemail" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nama@email.com"><button class="go" id="lbtn" type="submit">Masuk</button></form>
 <div class="msg" id="lmsg" role="status"></div>
 </section>
@@ -79,7 +79,7 @@ a.buy:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div class="acct"><span>Masuk sebagai <b id="who"></b></span><span><span class="pill" id="quota">…</span> <button class="sm" id="logout" type="button">Keluar</button></span></div>
 <section class="pay" id="pay" hidden>
 <h2>Jatah gratis sudah habis</h2>
-<p style="margin:0">Anda sudah memakai semua konversi gratis. Beli aplikasinya di Lynk untuk konversi tanpa batas. Setelah membayar, masuk lagi dengan email yang sama dengan email pembelian.</p>
+<p style="margin:0">Jatah lagu gratis di perangkat atau email ini sudah terpakai. Beli aplikasinya di Lynk untuk konversi tanpa batas. Setelah membayar, masuk lagi dengan email yang sama dengan email pembelian.</p>
 <a class="buy" id="buy" href="#" target="_blank" rel="noopener">Beli aplikasi di Lynk</a>
 <button class="sm" id="recheck" type="button" style="margin-top:12px;width:100%">Saya sudah membeli, cek lagi</button>
 </section>
@@ -118,7 +118,7 @@ a.buy:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </section>
 </div>
 <details><summary>Log teknis</summary><pre id="log"></pre></details>
-<p class="note">Mesin pengolah: FFmpeg (ffmpeg.wasm) untuk video dan Signalsmith Stretch untuk nada, sekitar 32 MB, diunduh saat pertama kali memproses. Di HP, video yang lebih kecil dari ±400 MB paling aman. Email dipakai hanya untuk mengecek pembelian dan jatah gratis.</p>
+<p class="note">Mesin pengolah: FFmpeg (ffmpeg.wasm) untuk video dan Signalsmith Stretch untuk nada, sekitar 32 MB, diunduh saat pertama kali memproses. Di HP, video yang lebih kecil dari ±400 MB paling aman. Email dan kode acak browser dipakai hanya untuk mengecek pembelian dan jatah gratis.</p>
 </main>
 <script>
 {
@@ -264,15 +264,28 @@ const APP_ID='ubah-nada-video';
 const PRODUK='Aplikasi Ubah Nada Video'; // harus sama dengan nama produk di Lynk (kolom Produk di sheet)
 const LYNK_URL='https://lynk.id/'; // ganti dengan link produk di Lynk
 const AKEY='ubah-nada-auth-v1';
-const acc={e:'',beli:false,sisa:0,batas:20};
+const acc={e:'',beli:false,sisa:0,batas:5};
 $('buy').href=LYNK_URL;
 const normEmail=x=>String(x||'').trim().toLowerCase();
-function api(aksi,email){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
- return fetch(AUTH_URL+'?aksi='+aksi+'&app='+encodeURIComponent(APP_ID)+'&produk='+encodeURIComponent(PRODUK)+'&email='+encodeURIComponent(email||acc.e),{signal:ctl.signal}).then(r=>{clearTimeout(to);return r.json()})}
+const DKEY='ubah-nada-perangkat';
+function devId(){let id='';
+ try{id=localStorage.getItem(DKEY)||''}catch(e){}
+ if(!id){const m=document.cookie.match(/(?:^|; )unv_d=([\w-]+)/);if(m)id=m[1]}
+ if(!id)id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+ try{localStorage.setItem(DKEY,id)}catch(e){}
+ document.cookie='unv_d='+id+'; max-age=315360000; path=/; SameSite=Lax';
+ try{const r=indexedDB.open('unv',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{try{r.result.transaction('k','readwrite').objectStore('k').put(id,'d')}catch(e){}}}catch(e){}
+ return id}
+let DEV=devId();
+// pulihkan dari IndexedDB kalau localStorage dan cookie sempat dihapus
+const devReady=new Promise(ok=>{setTimeout(ok,1500);try{const r=indexedDB.open('unv',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{try{const g=r.result.transaction('k').objectStore('k').get('d');g.onsuccess=()=>{if(g.result&&g.result!==DEV){DEV=g.result;try{localStorage.setItem(DKEY,DEV)}catch(e){}document.cookie='unv_d='+DEV+'; max-age=315360000; path=/; SameSite=Lax'}ok()};g.onerror=ok}catch(e){ok()}};r.onerror=ok}catch(e){ok()}});
+
+async function api(aksi,email){await devReady;const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+ return fetch(AUTH_URL+'?aksi='+aksi+'&app='+encodeURIComponent(APP_ID)+'&produk='+encodeURIComponent(PRODUK)+'&email='+encodeURIComponent(email||acc.e)+'&perangkat='+encodeURIComponent(DEV),{signal:ctl.signal}).then(r=>{clearTimeout(to);return r.json()})}
 function getAuth(){try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');return a&&a.e?a:null}catch(e){return null}}
 function setAuth(e){try{localStorage.setItem(AKEY,JSON.stringify({e,t:Date.now()}))}catch(x){}}
 function clearAuth(){try{localStorage.removeItem(AKEY)}catch(x){}}
-function showQuota(){const q=$('quota');if(acc.beli){q.textContent='Akses penuh';q.className='pill'}else{q.textContent='Sisa gratis: '+acc.sisa+' dari '+acc.batas;q.className='pill'+(acc.sisa<=3?' hot':'')}
+function showQuota(){const q=$('quota');if(acc.beli){q.textContent='Akses penuh';q.className='pill'}else{q.textContent='Sisa gratis: '+acc.sisa+' dari '+acc.batas+' lagu';q.className='pill'+(acc.sisa<=2?' hot':'')}
  if(acc.beli||acc.sisa>0)$('pay').hidden=true}
 function showPay(){$('pay').hidden=false;$('pay').scrollIntoView({behavior:'smooth',block:'start'})}
 function apply(j){acc.beli=!!j.beli;acc.sisa=typeof j.sisa==='number'?j.sisa:0;if(j.batas)acc.batas=j.batas;$('lfree').textContent=acc.batas;showQuota()}
