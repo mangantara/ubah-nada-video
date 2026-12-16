@@ -1,17 +1,19 @@
 /**
  * APPS SCRIPT TERPISAH KHUSUS UBAH NADA VIDEO
  * Tidak mengubah Apps Script katrol-nilai / olah-nilai-siswa sama sekali.
- * Script ini hanya MEMBACA sheet pembeli yang sudah ada, dan mencatat jatah gratis
- * di spreadsheet baru miliknya sendiri.
+ * Memakai spreadsheet pembeli yang SAMA (yang diisi Lynk). Script ini membaca daftar pembeli,
+ * lalu menambahkan dua tab baru di spreadsheet itu: "Uji Coba" dan "Uji Coba Perangkat".
+ * Kolom di tab baru sengaja tidak bernama "Email"/"Produk", jadi script lama tidak membacanya.
  *
  *   aksi=kuota  -> { ok, beli, sisa, batas }   (cek sisa jatah tanpa mengurangi)
  *   aksi=pakai  -> { ok, beli, sisa, batas }   (kurangi 1 jatah; ok=false kalau sudah habis)
  * Jatah dihitung per email DAN per browser (parameter perangkat); yang paling banyak terpakai yang dipakai.
  *
  * CARA PASANG:
- * 1. Buat Google Sheet baru, misalnya "Jatah Ubah Nada Video".
- * 2. Di sheet baru itu: Ekstensi (Extensions) > Apps Script. Hapus isi Code.gs, tempel seluruh file ini.
- * 3. Isi PEMBELI_ID di bawah dengan ID spreadsheet pembeli yang lama (yang diisi oleh Lynk).
+ * 1. Buka https://script.google.com lalu klik Proyek baru (New project). Ini proyek script baru,
+ *    BUKAN spreadsheet baru, dan Apps Script lama tidak disentuh.
+ * 2. Hapus isi Code.gs, tempel seluruh file ini.
+ * 3. Isi SHEET_ID di bawah dengan ID spreadsheet pembeli yang sudah ada (yang diisi oleh Lynk).
  *    ID adalah bagian link di antara /d/ dan /edit, contoh:
  *    https://docs.google.com/spreadsheets/d/INI_ID_NYA/edit
  * 4. Simpan, lalu Terapkan (Deploy) > Penerapan baru (New deployment) > Jenis: Aplikasi web (Web app).
@@ -19,7 +21,7 @@
  * 5. Salin URL yang berakhiran /exec dan kirimkan untuk dipasang di aplikasi.
  */
 
-var PEMBELI_ID = 'ISI_ID_SPREADSHEET_PEMBELI';
+var SHEET_ID = 'ISI_ID_SPREADSHEET_PEMBELI';
 var PRODUK_BAWAAN = 'Aplikasi Ubah Nada Video';
 var SHEET_UJI = 'Uji Coba';
 var SHEET_PERANGKAT = 'Uji Coba Perangkat';
@@ -40,8 +42,8 @@ function doGet(e) {
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
-      var cE = hitung_(SHEET_UJI, ['Email', 'Produk', 'Pakai', 'Terakhir'], email, produk);
-      var cP = perangkat ? hitung_(SHEET_PERANGKAT, ['Perangkat', 'Produk', 'Pakai', 'Terakhir', 'Email terakhir'], perangkat, produk) : null;
+      var cE = hitung_(SHEET_UJI, ['Email pengguna', 'Aplikasi', 'Pakai', 'Terakhir'], email, produk);
+      var cP = perangkat ? hitung_(SHEET_PERANGKAT, ['Perangkat', 'Aplikasi', 'Pakai', 'Terakhir', 'Email terakhir'], perangkat, produk) : null;
       var pakai = Math.max(cE.pakai, cP ? cP.pakai : 0);
       if (p.aksi === 'kuota') {
         return jsonOut_({ ok: true, beli: false, sisa: Math.max(0, batas - pakai), batas: batas });
@@ -58,7 +60,7 @@ function doGet(e) {
 }
 
 function hitung_(nama, kepala, kunci, produk) {
-  var ss = SpreadsheetApp.getActive();
+  var ss = SpreadsheetApp.openById(SHEET_ID);
   var sh = ss.getSheetByName(nama);
   if (!sh) { sh = ss.insertSheet(nama); sh.appendRow(kepala); }
   var data = sh.getDataRange().getValues();
@@ -79,7 +81,7 @@ function sudahBeli_(email, produk) {
   email = normal_(email);
   produk = normal_(produk);
   if (!email || !produk) return false;
-  var sheets = SpreadsheetApp.openById(PEMBELI_ID).getSheets();
+  var sheets = SpreadsheetApp.openById(SHEET_ID).getSheets();
   for (var s = 0; s < sheets.length; s++) {
     var nm = sheets[s].getName();
     if (nm === SHEET_UJI || nm === SHEET_PERANGKAT) continue;
