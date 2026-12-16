@@ -1,26 +1,26 @@
 /**
- * CEK LOGIN PER APLIKASI + JATAH UJI COBA (untuk Ubah Nada Video dan aplikasi berikutnya)
+ * APPS SCRIPT TERPISAH KHUSUS UBAH NADA VIDEO
+ * Tidak mengubah Apps Script katrol-nilai / olah-nilai-siswa sama sekali.
+ * Script ini hanya MEMBACA sheet pembeli yang sudah ada, dan mencatat jatah gratis
+ * di spreadsheet baru miliknya sendiri.
  *
- * Isi file ini menggantikan doGet dari apps-script-cek-per-aplikasi.gs (repo olah-nilai-siswa).
- * aksi=cek tetap sama persis, jadi katrol-nilai dan olah-nilai-siswa tetap jalan.
- * Tambahan:
  *   aksi=kuota  -> { ok, beli, sisa, batas }   (cek sisa jatah tanpa mengurangi)
  *   aksi=pakai  -> { ok, beli, sisa, batas }   (kurangi 1 jatah; ok=false kalau sudah habis)
- * Jatah dihitung per email DAN per browser (parameter perangkat). Yang dipakai adalah yang paling banyak,
- * jadi ganti email di browser yang sama tidak menambah jatah.
- * Dicatat di sheet "Uji Coba" (per email) dan "Uji Coba Perangkat" (per browser), dibuat otomatis.
- * Pembeli (ada di sheet pembeli dengan Produk yang cocok) tidak dibatasi.
+ * Jatah dihitung per email DAN per browser (parameter perangkat); yang paling banyak terpakai yang dipakai.
  *
  * CARA PASANG:
- * 1. Buka Apps Script yang dipakai katrol-nilai dan olah-nilai-siswa.
- * 2. Hapus fungsi doGet, sudahBeli_, normal_, dan jsonOut_ yang lama (dari file cek-per-aplikasi).
- *    Fungsi lain (misalnya doPost untuk Lynk) JANGAN dihapus.
- * 3. Tempel seluruh isi file ini di bagian paling bawah, lalu klik Simpan.
- * 4. Klik Terapkan (Deploy) > Kelola penerapan (Manage deployments) > ikon pensil >
- *    Versi: Versi baru (New version) > Terapkan. URL /exec tetap sama.
+ * 1. Buat Google Sheet baru, misalnya "Jatah Ubah Nada Video".
+ * 2. Di sheet baru itu: Ekstensi (Extensions) > Apps Script. Hapus isi Code.gs, tempel seluruh file ini.
+ * 3. Isi PEMBELI_ID di bawah dengan ID spreadsheet pembeli yang lama (yang diisi oleh Lynk).
+ *    ID adalah bagian link di antara /d/ dan /edit, contoh:
+ *    https://docs.google.com/spreadsheets/d/INI_ID_NYA/edit
+ * 4. Simpan, lalu Terapkan (Deploy) > Penerapan baru (New deployment) > Jenis: Aplikasi web (Web app).
+ *    Jalankan sebagai: Saya (Me). Yang memiliki akses: Siapa saja (Anyone). Klik Terapkan dan izinkan akses.
+ * 5. Salin URL yang berakhiran /exec dan kirimkan untuk dipasang di aplikasi.
  */
 
-var PRODUK_BAWAAN = 'Aplikasi Katrol Nilai';
+var PEMBELI_ID = 'ISI_ID_SPREADSHEET_PEMBELI';
+var PRODUK_BAWAAN = 'Aplikasi Ubah Nada Video';
 var SHEET_UJI = 'Uji Coba';
 var SHEET_PERANGKAT = 'Uji Coba Perangkat';
 // Jumlah konversi gratis per email, per produk. Produk yang tidak ada di sini tidak punya jatah gratis.
@@ -31,9 +31,6 @@ var JATAH_GRATIS = {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   var produk = String(p.produk || PRODUK_BAWAAN);
-  if (p.aksi === 'cek') {
-    return jsonOut_({ ok: sudahBeli_(p.email, produk) });
-  }
   if (p.aksi === 'kuota' || p.aksi === 'pakai') {
     var email = normal_(p.email);
     if (!/^\S+@\S+\.\S+$/.test(email)) return jsonOut_({ ok: false, error: 'email tidak valid' });
@@ -82,7 +79,7 @@ function sudahBeli_(email, produk) {
   email = normal_(email);
   produk = normal_(produk);
   if (!email || !produk) return false;
-  var sheets = SpreadsheetApp.getActive().getSheets();
+  var sheets = SpreadsheetApp.openById(PEMBELI_ID).getSheets();
   for (var s = 0; s < sheets.length; s++) {
     var nm = sheets[s].getName();
     if (nm === SHEET_UJI || nm === SHEET_PERANGKAT) continue;

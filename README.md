@@ -5,7 +5,7 @@ Aplikasi web untuk menurunkan atau menaikkan nada lagu di video tanpa mengubah t
 - `index.html`: seluruh aplikasi dalam satu file (UI, login, jatah gratis).
 - `core.js`, `core.wasm`: FFmpeg untuk browser (@ffmpeg/core 0.12.10, MIT/LGPL).
 - `stretch.js`: Signalsmith Stretch 1.3.2 (MIT) untuk mengubah nada.
-- `apps-script-jatah-uji-coba.gs`: Google Apps Script untuk login per aplikasi dan jatah 5 lagu gratis. Menggantikan `doGet` dari `apps-script-cek-per-aplikasi.gs` di repo olah-nilai-siswa; `aksi=cek` tetap sama.
+- `apps-script-ubah-nada.gs`: Google Apps Script terpisah khusus aplikasi ini (URL dan spreadsheet sendiri). Hanya membaca sheet pembeli lama, tidak mengubah script katrol-nilai dan olah-nilai-siswa. Cara pasang ada di bagian atas file.
 
 ## Login dan pembelian
 

@@ -259,7 +259,7 @@ go.addEventListener('click',async()=>{if(!file||busy)return;
   $('rinfo').textContent=outName+' · '+fmtMB(outBlob.size);$('result').hidden=false;
  }catch(err){if(w)w.terminate();stat.textContent=friendly(err.message);sub.textContent=err.peak?'Memori mesin puncak '+fmtMB(err.peak):'';log('ERROR '+err.message);window.__result={error:err.message,peakMB:(err.peak||0)/1048576}}
  busy=false;go.disabled=false;go.textContent='Proses lagi';});
-const AUTH_URL='https://script.google.com/macros/s/AKfycbwsw6JzSE2FRS-_gMyp9Lolt6MfMZGGhnYl3oleZ2LvHCWvOXvjCY1orfURdIcG0pc/exec';
+const AUTH_URL=''; // URL /exec dari Apps Script terpisah (apps-script-ubah-nada.gs)
 const APP_ID='ubah-nada-video';
 const PRODUK='Aplikasi Ubah Nada Video'; // harus sama dengan nama produk di Lynk (kolom Produk di sheet)
 const LYNK_URL='https://lynk.id/'; // ganti dengan link produk di Lynk
@@ -280,7 +280,7 @@ let DEV=devId();
 // pulihkan dari IndexedDB kalau localStorage dan cookie sempat dihapus
 const devReady=new Promise(ok=>{setTimeout(ok,1500);try{const r=indexedDB.open('unv',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{try{const g=r.result.transaction('k').objectStore('k').get('d');g.onsuccess=()=>{if(g.result&&g.result!==DEV){DEV=g.result;try{localStorage.setItem(DKEY,DEV)}catch(e){}document.cookie='unv_d='+DEV+'; max-age=315360000; path=/; SameSite=Lax'}ok()};g.onerror=ok}catch(e){ok()}};r.onerror=ok}catch(e){ok()}});
 
-async function api(aksi,email){await devReady;const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+async function api(aksi,email){await devReady;if(!/^https:/.test(AUTH_URL))return{ok:false,error:'server login belum dipasang'};const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
  return fetch(AUTH_URL+'?aksi='+aksi+'&app='+encodeURIComponent(APP_ID)+'&produk='+encodeURIComponent(PRODUK)+'&email='+encodeURIComponent(email||acc.e)+'&perangkat='+encodeURIComponent(DEV),{signal:ctl.signal}).then(r=>{clearTimeout(to);return r.json()})}
 function getAuth(){try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');return a&&a.e?a:null}catch(e){return null}}
 function setAuth(e){try{localStorage.setItem(AKEY,JSON.stringify({e,t:Date.now()}))}catch(x){}}
