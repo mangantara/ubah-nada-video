@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(pitch CXX)
+add_library(pitch SHARED pitch_jni.cpp)
+target_include_directories(pitch PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+target_compile_options(pitch PRIVATE -O3 -fno-finite-math-only)

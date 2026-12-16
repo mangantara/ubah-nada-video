@@ -10,3 +10,7 @@ Aplikasi web untuk menurunkan atau menaikkan nada lagu di video tanpa mengubah t
 ## Login dan pembelian
 
 Sama seperti aplikasi lain: pengguna masuk dengan email. Email yang ada di sheet pembeli dengan Produk `Aplikasi Ubah Nada Video` mendapat akses penuh. Pengguna lain mendapat 5 lagu gratis, dihitung per email dan per browser (sheet `Uji Coba` dan `Uji Coba Perangkat`), mana yang lebih banyak terpakai. Setelah habis, aplikasi menampilkan tombol ke halaman produk di Lynk (`LYNK_URL` di `index.html`).
+
+## Aplikasi Android (folder `android/`)
+
+Versi native yang lebih cepat: video disalin dengan MediaExtractor/MediaMuxer, audio didecode dan diencode dengan MediaCodec bawaan HP, nada diubah oleh Signalsmith Stretch (C++, lewat JNI). Login dan jatah memakai Apps Script yang sama. APK dibuat otomatis oleh GitHub Actions (`.github/workflows/android.yml`) dan diterbitkan di halaman Releases.
