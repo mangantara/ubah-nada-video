@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ubah nada video</title>
+<meta name="claude:search" content="Alat di browser untuk menurunkan atau menaikkan nada lagu dalam video tanpa mengubah tempo. Pengguna memilih video dari HP atau komputer, mengatur nada dalam semitone, lalu menyimpan hasilnya sebagai MP4 dengan gambar video tetap asli. Mirip pitch shifter atau pengubah kunci lagu untuk karaoke.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f4efec);--mute:light-dark(#5b5552,#b5aca7);--acc:#ff4a1c;--line:light-dark(#e6e1de,#3a302c);--card:light-dark(#faf7f5,#1c1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#120d0b;padding:28px 16px 22px}
+.w{max-width:720px;margin:0 auto}
+h1{font:800 clamp(34px,8vw,52px)/1.05 "Sofia Sans Condensed",sans-serif;margin:0}
+header p{margin:8px 0 0;max-width:60ch}
+main{padding:20px 16px 48px}
+section{border-bottom:1px solid var(--line);padding:20px 0}
+h2{font:800 24px/1.1 "Sofia Sans Condensed",sans-serif;margin:0 0 12px}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;background:var(--card)}
+.drop:focus-within,.drop:hover{border-color:var(--acc)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop b{display:block;font-size:18px}
+.info{color:var(--mute);margin-top:10px;font-size:15px}
+.warn{color:var(--acc);font-weight:600}
+.pitch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.big{font:800 64px/1 "Sofia Sans Condensed",sans-serif;min-width:3.2ch;text-align:center}
+button{font:600 16px "Instrument Sans",sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.round{width:48px;padding:0;font-size:24px}
+button.go{background:var(--ink);color:var(--bg);width:100%;font-size:18px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.presets button{min-height:40px;padding:0 14px;font-size:15px;border-width:1px}
+.presets button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#120d0b}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#stat{font-weight:600}
+#sub{color:var(--mute);font-size:14px}
+video{width:100%;border-radius:12px;background:#000;margin:12px 0;max-height:60vh}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1 1 180px}
+.note{color:var(--mute);font-size:14px}
+details{margin-top:10px;font-size:14px;color:var(--mute)}
+pre{overflow-x:auto;white-space:pre-wrap;font-size:12px;max-height:200px}
+[hidden]{display:none!important}
+.acct{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.acct b{font-weight:600}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.pill.hot{background:var(--acc);border-color:var(--acc);color:#120d0b}
+button.sm{min-height:40px;padding:0 14px;font-size:15px;border-width:1px}
+.login label{display:block;font-weight:600;margin-bottom:6px}
+input[type=email]{width:100%;font:16px "Instrument Sans",sans-serif;min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin-bottom:12px}
+input[type=email]:focus{border-color:var(--acc);outline:none}
+.msg{min-height:1.5em;margin-top:10px;font-size:15px}.msg.er{color:var(--acc);font-weight:600}
+.pay{background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:20px;margin:20px 0}
+.pay h2{margin-bottom:8px}
+a.buy{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;background:var(--acc);color:#120d0b;font-weight:600;font-size:18px;text-decoration:none;margin-top:14px}
+a.buy:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Ubah nada lagu di video</h1>
+<p>Turunkan atau naikkan nada tanpa mengubah tempo. Gambar video tetap asli, semua diproses di HP atau komputer Anda sendiri, tidak diunggah ke mana pun.</p>
+</div></header>
+<main class="w">
+<section id="login" class="login" hidden>
+<h2>Masuk</h2>
+<p class="note" style="margin:0 0 14px">Masukkan email Anda. Akun baru mendapat <b id="lfree">20</b> kali konversi gratis. Kalau sudah membeli di Lynk, pakai email yang sama dengan saat membeli agar aksesnya tanpa batas.</p>
+<form id="lf"><label for="lemail">Email</label><input type="email" id="lemail" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nama@email.com"><button class="go" id="lbtn" type="submit">Masuk</button></form>
+<div class="msg" id="lmsg" role="status"></div>
+</section>
+<div id="tool" hidden>
+<div class="acct"><span>Masuk sebagai <b id="who"></b></span><span><span class="pill" id="quota">…</span> <button class="sm" id="logout" type="button">Keluar</button></span></div>
+<section class="pay" id="pay" hidden>
+<h2>Jatah gratis sudah habis</h2>
+<p style="margin:0">Anda sudah memakai semua konversi gratis. Beli aplikasinya di Lynk untuk konversi tanpa batas. Setelah membayar, masuk lagi dengan email yang sama dengan email pembelian.</p>
+<a class="buy" id="buy" href="#" target="_blank" rel="noopener">Beli aplikasi di Lynk</a>
+<button class="sm" id="recheck" type="button" style="margin-top:12px;width:100%">Saya sudah membeli, cek lagi</button>
+</section>
+<section>
+<h2>1. Pilih video</h2>
+<label class="drop" id="drop"><input type="file" id="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv"><b>Ketuk untuk memilih video</b><span class="note">atau seret file ke sini · MP4, MOV, WebM · sampai ±5 menit</span></label>
+<div class="info" id="info"></div>
+</section>
+<section>
+<h2>2. Atur nada</h2>
+<div class="pitch">
+<button class="round" id="minus" aria-label="Turunkan setengah nada">−</button>
+<div class="big" id="val" aria-live="polite">−2</div>
+<button class="round" id="plus" aria-label="Naikkan setengah nada">+</button>
+<div class="note">semitone (setengah nada)<br><span id="desc">turun 1 nada penuh</span></div>
+</div>
+<input type="range" id="st" min="-12" max="12" step="1" value="-2" aria-label="Perubahan nada dalam semitone">
+<div class="presets" id="presets"></div>
+</section>
+<section>
+<h2>3. Proses</h2>
+<button class="go" id="go" disabled>Pilih video dulu</button>
+<div id="prog" hidden>
+<div class="bar"><i id="fill"></i></div>
+<div id="stat">Menyiapkan…</div>
+<div id="sub"></div>
+</div>
+</section>
+<section id="result" hidden>
+<h2>Hasil</h2>
+<video id="out" controls playsinline></video>
+<div class="row">
+<button class="go" id="save">Simpan MP4</button>
+</div>
+<p class="note" id="rinfo"></p>
+</section>
+</div>
+<details><summary>Log teknis</summary><pre id="log"></pre></details>
+<p class="note">Mesin pengolah: FFmpeg (ffmpeg.wasm) untuk video dan Signalsmith Stretch untuk nada, sekitar 32 MB, diunduh saat pertama kali memproses. Di HP, video yang lebih kecil dari ±400 MB paling aman. Email dipakai hanya untuk mengecek pembelian dan jatah gratis.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fileIn=$('file'),info=$('info'),st=$('st'),val=$('val'),desc=$('desc'),go=$('go'),prog=$('prog'),fill=$('fill'),stat=$('stat'),sub=$('sub'),logEl=$('log');
+const presets=[[-3,'−3'],[-2,'−2'],[-1,'−1'],[0,'Asli'],[1,'+1'],[2,'+2']];
+let file=null,dur=0,coreText=null,ssText=null,wasmBuf=null,outBlob=null,outName='',busy=false,dl=null;
+const fmtMB=b=>(b/1048576).toFixed(b<1048576*10?1:0)+' MB';
+const fmtT=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const log=m=>{logEl.textContent+=m+'\n';if(logEl.textContent.length>40000)logEl.textContent=logEl.textContent.slice(-30000)};
+function renderPresets(){$('presets').innerHTML=presets.map(([v,l])=>`<button data-v="${v}" aria-pressed="${+st.value===v}">${l}</button>`).join('')}
+function setSt(v){v=Math.max(-12,Math.min(12,v));st.value=v;val.textContent=(v>0?'+':v<0?'−':'')+Math.abs(v);
+ const a=Math.abs(v),w=a===0?'nada asli':(v<0?'turun ':'naik ')+(a%2===0?(a/2)+' nada penuh':a===1?'setengah nada':(a/2).toString().replace('.',',')+' nada');desc.textContent=w;renderPresets()}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSt(+b.dataset.v)});
+st.addEventListener('input',()=>setSt(+st.value));
+$('minus').addEventListener('click',()=>setSt(+st.value-1));
+$('plus').addEventListener('click',()=>setSt(+st.value+1));
+setSt(-2);
+function pick(f){if(!f||busy)return;file=f;dur=0;$('result').hidden=true;prog.hidden=true;
+ info.textContent=f.name+' · '+fmtMB(f.size);
+ const v=document.createElement('video');v.preload='metadata';v.muted=true;const u=URL.createObjectURL(f);v.src=u;
+ v.onloadedmetadata=()=>{dur=v.duration||0;const h=v.videoHeight;info.textContent=f.name+' · '+fmtMB(f.size)+(dur?' · '+fmtT(dur):'')+(h?' · '+h+'p':'');
+  if(dur>330){const s=document.createElement('div');s.className='warn';s.textContent='Video lebih dari 5 menit. Bisa tetap dicoba, tapi di HP mungkin kehabisan memori.';info.append(s)}URL.revokeObjectURL(u)};
+ v.onerror=()=>URL.revokeObjectURL(u);
+ if(f.size>700*1048576){const s=document.createElement('div');s.className='warn';s.textContent='File sangat besar. Di HP kemungkinan gagal karena memori; coba di komputer.';info.append(s)}
+ go.disabled=false;go.textContent='Ubah nada & buat MP4'}
+fileIn.addEventListener('change',()=>pick(fileIn.files[0]));
+const drop=$('drop');
+drop.addEventListener('dragover',e=>{e.preventDefault()});
+drop.addEventListener('drop',e=>{e.preventDefault();pick(e.dataTransfer.files[0])});
+function bar(p){fill.style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%'}
+async function fetchProg(url,label,from,to){const r=await fetch(url);if(!r.ok)throw new Error('Gagal mengunduh '+url+' ('+r.status+')');
+ const total=+r.headers.get('content-length')||0;if(!r.body||!total){const b=await r.arrayBuffer();bar(to);return b}
+ const rd=r.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;bar(from+(to-from)*got/total);sub.textContent=label+' '+fmtMB(got)+' dari '+fmtMB(total)}
+ const out=new Uint8Array(got);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out.buffer}
+const workerSrc=`
+let M=null,peak=0;
+const mem=()=>{try{const n=M.HEAPU8.length;if(n>peak)peak=n}catch(e){}};
+let SS=null;
+async function shiftPitch(raw,sr,st,prog){
+ if(!SS)SS=await SignalsmithStretch();
+ SS._main();SS._presetDefault(2,sr);
+ const lat=SS._inputLatency()+SS._outputLatency();const B=Math.min(1024,lat);
+ const ptr=SS._setBuffers(2,B);
+ SS._setTransposeSemitones(st,8000/sr);SS._setFormantSemitones(0,0);SS._setFormantBase(0);
+ const n=raw.length>>1,out=new Float32Array(2*n);let w=-lat,next=0;
+ for(let i=0;i<n+lat;i+=B){
+  const h=new Float32Array(SS.HEAP8.buffer),iL=ptr>>2,iR=iL+B,oL=iR+B,oR=oL+B;
+  for(let k=0;k<B;k++){const j=i+k;if(j<n){h[iL+k]=raw[2*j];h[iR+k]=raw[2*j+1]}else{h[iL+k]=0;h[iR+k]=0}}
+  SS._process(B,B);
+  const h2=new Float32Array(SS.HEAP8.buffer);
+  for(let k=0;k<B;k++){const p=w+k;if(p>=0&&p<n){out[2*p]=h2[oL+k];out[2*p+1]=h2[oR+k]}}
+  w+=B;if(i>=next){next+=sr*5;prog(i/n)}
+ }
+ return out}
+self.onmessage=async e=>{const d=e.data;try{
+ if(d.type==='load'){M=await createFFmpegCore({wasmBinary:d.wasm});M.setLogger(l=>{self.postMessage({type:'log',msg:l.message});});M.setProgress(p=>{mem();self.postMessage({type:'prog',p:p.progress,t:p.time})});self.postMessage({type:'loaded'});return}
+ if(d.type==='run'){const f=d.file;try{M.FS.mkdir('/in')}catch(e){}
+  M.FS.mount(M.FS.filesystems.WORKERFS,{files:[f]},'/in');const inp='/in/'+f.name;
+  self.postMessage({type:'phase',p:'probe'});
+  const lines=[];M.setLogger(l=>{lines.push(l.message);self.postMessage({type:'log',msg:l.message})});
+  M.exec('-hide_banner','-i',inp);M.reset();
+  const txt=lines.join('\\n');
+  const sr=+((txt.match(/Audio:[^\\n]*?(\\d+) Hz/)||[])[1]||0);const vc=((txt.match(/Video: (\\w+)/)||[])[1]||'');
+  const dm=txt.match(/Duration: (\\d+):(\\d+):([\\d.]+)/);const dur=dm?(+dm[1])*3600+(+dm[2])*60+(+dm[3]):0;
+  if(!vc)throw new Error('NOVIDEO');if(!sr)throw new Error('NOAUDIO');
+  M.setLogger(l=>{self.postMessage({type:'log',msg:l.message})});
+  self.postMessage({type:'phase',p:'run',dur,sr,vc});
+  const args=['-hide_banner','-i',inp];
+  if(d.st!==0){
+   self.postMessage({type:'phase',p:'extract'});
+   self.__cap=Math.ceil((dur+2)*sr*8);const ex=M.exec('-hide_banner','-i',inp,'-vn','-map','0:a:0','-af','aresample=async=1:first_pts=0','-ac','2','-ar',String(sr),'-f','f32le','-y','/a.raw');const er=M.ret;M.reset();
+   self.__cap=0;if(er!==0)throw new Error('FFMPEG extract '+er);
+   const an=M.FS.lookupPath('/a.raw').node;const raw=new Float32Array(an.contents.buffer,0,an.usedBytes>>2);
+   self.postMessage({type:'phase',p:'shift'});
+   const outRaw=await shiftPitch(raw,sr,d.st,p=>self.postMessage({type:'sprog',p}));
+   an.contents=null;M.FS.unlink('/a.raw');
+   M.FS.writeFile('/p.raw',new Uint8Array(outRaw.buffer),{canOwn:true});
+   args.push('-f','f32le','-ar',String(sr),'-ac','2','-i','/p.raw','-map','0:v:0','-map','1:a:0','-c:v','copy');
+   if(vc==='hevc')args.push('-tag:v','hvc1');
+   args.push('-c:a','aac','-b:a','192k');
+  }else{
+   args.push('-map','0:v:0','-map','0:a:0','-c:v','copy');if(vc==='hevc')args.push('-tag:v','hvc1');args.push('-c:a','copy');
+  }
+  args.push('-map_metadata','0','-y','/out.mp4');
+  self.postMessage({type:'phase',p:'mux'});
+  self.postMessage({type:'log',msg:'ffmpeg '+args.join(' ')});
+  self.__cap=Math.ceil(f.size*1.03)+16777216;
+  const t0=performance.now();const rc=M.exec(...args);self.__cap=0;const ret=M.ret;M.reset();mem();
+  try{M.FS.unlink('/p.raw')}catch(e){}
+  try{M.FS.unmount('/in')}catch(e){}
+  if(ret!==0)throw new Error('FFMPEG '+ret);
+  const node=M.FS.lookupPath('/out.mp4').node;const len=node.usedBytes;let data=node.contents;
+  if(!data||data.byteOffset!==0)data=M.FS.readFile('/out.mp4');
+  node.contents=null;M.FS.unlink('/out.mp4');
+  self.postMessage({type:'done',data:data.buffer,len,ms:performance.now()-t0,peak},[data.buffer]);return}
+ }catch(err){mem();self.postMessage({type:'error',msg:String(err&&err.message||err),peak})}};
+`;
+function friendly(m){if(m==='NOAUDIO')return'Video ini tidak punya suara.';if(m==='NOVIDEO')return'File ini tidak berisi video yang bisa dibaca.';
+ if(/memory|OOM|Aborted|allocation|RangeError/i.test(m))return'Memori perangkat tidak cukup untuk video sebesar ini. Coba video yang lebih pendek atau gunakan komputer.';
+ return'Gagal memproses: '+m}
+go.addEventListener('click',async()=>{if(!file||busy)return;
+ if(!acc.beli){go.disabled=true;go.textContent='Memeriksa jatah…';try{await refreshQuota()}catch(e){}go.disabled=false;go.textContent='Ubah nada & buat MP4';
+  if(!acc.beli&&acc.sisa<=0){showPay();return}}
+ busy=true;go.disabled=true;$('result').hidden=true;prog.hidden=false;bar(0);logEl.textContent='';
+ const T0=performance.now();let w=null,phase='';const stv=+st.value;
+ try{
+  stat.textContent='Memuat mesin pengolah…';
+  if(!coreText){coreText=new TextDecoder().decode(await fetchProg('core.js','Mengunduh',0,0.01));
+   const k='if(prevCapacity!=0)newCapacity=Math.max(newCapacity,256);';
+   if(coreText.includes(k))coreText=coreText.replace(k,k+'if(self.__cap&&newCapacity<self.__cap)newCapacity=self.__cap;')}
+  if(!wasmBuf){wasmBuf=await fetchProg('core.wasm','Mengunduh mesin',0.01,0.1)}
+  sub.textContent='Menyiapkan mesin…';
+  if(!ssText)ssText=new TextDecoder().decode(await fetchProg('stretch.js','Mengunduh',0.1,0.11));
+  const url=URL.createObjectURL(new Blob([coreText,'\n',ssText,'\n',workerSrc],{type:'text/javascript'}));
+  w=new Worker(url);
+  const res=await new Promise((ok,bad)=>{let tl=0;
+   w.onerror=e=>bad(new Error(e.message||'Worker error'));
+   w.onmessage=e=>{const d=e.data;
+    if(d.type==='log')log(d.msg);
+    else if(d.type==='loaded'){tl=performance.now();log('[mesin siap '+((tl-T0)/1000).toFixed(1)+' dtk]');stat.textContent='Membaca video…';bar(0.12);w.postMessage({type:'run',file,st:stv})}
+    else if(d.type==='phase'&&d.p==='run'){if(d.dur)dur=d.dur}
+    else if(d.type==='phase'){phase=d.p;const nm=(stv>0?'+':'−')+Math.abs(stv);stat.textContent=d.p==='extract'?'Mengambil audio…':d.p==='shift'?'Mengubah nada ('+nm+')…':stv===0?'Menyalin video…':'Menggabungkan audio dan video…';bar(d.p==='extract'?0.13:d.p==='shift'?0.3:0.6)}
+    else if(d.type==='sprog'){bar(0.3+0.3*d.p);sub.textContent=Math.round(d.p*100)+'% · '+((performance.now()-T0)/1000).toFixed(0)+' dtk berjalan'}
+    else if(d.type==='prog'){const p=d.p>0&&d.p<=1?d.p:(dur&&d.t>0?d.t/1e6/dur:0);const a=phase==='mux'&&stv!==0?0.6:phase==='extract'?0.13:0.12,b=phase==='mux'&&stv!==0?0.38:phase==='extract'?0.17:0.86;bar(a+b*p);sub.textContent=Math.round(p*100)+'% · '+((performance.now()-T0)/1000).toFixed(0)+' dtk berjalan'}
+    else if(d.type==='done')ok(d);
+    else if(d.type==='error')bad(Object.assign(new Error(d.msg),{peak:d.peak}))};
+   w.postMessage({type:'load',wasm:wasmBuf})});
+  URL.revokeObjectURL(url);
+  w.terminate();w=null;
+  outBlob=new Blob([new Uint8Array(res.data,0,res.len)],{type:'video/mp4'});res.data=null;
+  const base=file.name.replace(/\.[^.]+$/,'');outName=base+' ('+(stv>0?'+':stv<0?'-':'')+Math.abs(stv)+').mp4';
+  const total=(performance.now()-T0)/1000;bar(1);stat.textContent='Selesai dalam '+total.toFixed(0)+' detik';
+  sub.textContent='Ukuran hasil '+fmtMB(outBlob.size)+' · memori mesin puncak '+fmtMB(res.peak);
+  if(!acc.beli)api('pakai').then(j=>{if(j&&typeof j.sisa==='number'){acc.sisa=j.sisa;acc.beli=!!j.beli;showQuota()}}).catch(()=>{});
+  window.__result={totalSec:total,ffmpegSec:res.ms/1000,peakMB:res.peak/1048576,outBytes:outBlob.size};
+  const v=$('out');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(outBlob);
+  $('rinfo').textContent=outName+' · '+fmtMB(outBlob.size);$('result').hidden=false;
+ }catch(err){if(w)w.terminate();stat.textContent=friendly(err.message);sub.textContent=err.peak?'Memori mesin puncak '+fmtMB(err.peak):'';log('ERROR '+err.message);window.__result={error:err.message,peakMB:(err.peak||0)/1048576}}
+ busy=false;go.disabled=false;go.textContent='Proses lagi';});
+const AUTH_URL='https://script.google.com/macros/s/AKfycbwsw6JzSE2FRS-_gMyp9Lolt6MfMZGGhnYl3oleZ2LvHCWvOXvjCY1orfURdIcG0pc/exec';
+const APP_ID='ubah-nada-video';
+const PRODUK='Aplikasi Ubah Nada Video'; // harus sama dengan nama produk di Lynk (kolom Produk di sheet)
+const LYNK_URL='https://lynk.id/'; // ganti dengan link produk di Lynk
+const AKEY='ubah-nada-auth-v1';
+const acc={e:'',beli:false,sisa:0,batas:20};
+$('buy').href=LYNK_URL;
+const normEmail=x=>String(x||'').trim().toLowerCase();
+function api(aksi,email){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+ return fetch(AUTH_URL+'?aksi='+aksi+'&app='+encodeURIComponent(APP_ID)+'&produk='+encodeURIComponent(PRODUK)+'&email='+encodeURIComponent(email||acc.e),{signal:ctl.signal}).then(r=>{clearTimeout(to);return r.json()})}
+function getAuth(){try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');return a&&a.e?a:null}catch(e){return null}}
+function setAuth(e){try{localStorage.setItem(AKEY,JSON.stringify({e,t:Date.now()}))}catch(x){}}
+function clearAuth(){try{localStorage.removeItem(AKEY)}catch(x){}}
+function showQuota(){const q=$('quota');if(acc.beli){q.textContent='Akses penuh';q.className='pill'}else{q.textContent='Sisa gratis: '+acc.sisa+' dari '+acc.batas;q.className='pill'+(acc.sisa<=3?' hot':'')}
+ if(acc.beli||acc.sisa>0)$('pay').hidden=true}
+function showPay(){$('pay').hidden=false;$('pay').scrollIntoView({behavior:'smooth',block:'start'})}
+function apply(j){acc.beli=!!j.beli;acc.sisa=typeof j.sisa==='number'?j.sisa:0;if(j.batas)acc.batas=j.batas;$('lfree').textContent=acc.batas;showQuota()}
+async function refreshQuota(){const j=await api('kuota');if(j&&j.ok)apply(j);return j}
+function showLogin(msg,prefill){$('tool').hidden=true;$('login').hidden=false;$('lmsg').textContent=msg||'';$('lmsg').className='msg'+(msg?' er':'');if(prefill)$('lemail').value=prefill}
+function enterApp(){$('login').hidden=true;$('tool').hidden=false;$('who').textContent=acc.e;showQuota()}
+$('lf').addEventListener('submit',async ev=>{ev.preventDefault();const em=normEmail($('lemail').value),m=$('lmsg'),b=$('lbtn');
+ if(!/^\S+@\S+\.\S+$/.test(em)){m.className='msg er';m.textContent='Format email belum benar.';return}
+ b.disabled=true;m.className='msg';m.textContent='Memeriksa…';
+ try{const j=await api('kuota',em);
+  if(j&&j.ok){acc.e=em;apply(j);setAuth(em);enterApp();if(!acc.beli&&acc.sisa<=0)showPay()}
+  else{m.className='msg er';m.textContent=j&&j.error?'Server belum siap ('+j.error+'). Coba lagi nanti.':'Email ini belum bisa dipakai. Coba lagi.'}}
+ catch(e){m.className='msg er';m.textContent='Tidak bisa terhubung. Periksa internet, lalu coba lagi.'}
+ b.disabled=false});
+$('logout').addEventListener('click',()=>{clearAuth();acc.e='';showLogin('')});
+$('recheck').addEventListener('click',async()=>{const b=$('recheck');b.disabled=true;b.textContent='Memeriksa…';
+ try{const j=await refreshQuota();b.textContent=acc.beli?'Akses penuh aktif':'Belum ditemukan. Kalau baru bayar, tunggu semenit lalu coba lagi.'}catch(e){b.textContent='Tidak bisa terhubung. Coba lagi.'}
+ setTimeout(()=>{b.disabled=false;b.textContent='Saya sudah membeli, cek lagi'},4000)});
+{const a=getAuth();if(!a)showLogin('');else{acc.e=a.e;enterApp();$('quota').textContent='Memeriksa…';
+ refreshQuota().then(j=>{if(j&&j.ok===false&&j.error)return;if(!acc.beli&&acc.sisa<=0)showPay()}).catch(()=>{$('quota').textContent='Offline'})}}
+try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(n=>{dl=n},()=>{})}catch(e){}
+$('save').addEventListener('click',async()=>{if(!outBlob)return;
+ if(dl){try{await dl.save({filename:outName,data:outBlob});$('rinfo').textContent='Tersimpan: '+outName}catch(e){
+  if(e&&e.code==='declined')return;if(e&&e.code==='host_unavailable'){$('rinfo').textContent='Aplikasi ini tidak bisa menyimpan file. Buka halaman ini di browser (Chrome/Safari) untuk menyimpan.';return}
+  $('rinfo').textContent='Gagal menyimpan ('+(e&&e.code||e)+'). Coba lagi.'}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=outName;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)});
+}
+</script>
+</body>
+</html>
