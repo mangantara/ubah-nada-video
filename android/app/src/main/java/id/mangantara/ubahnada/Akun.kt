@@ -34,7 +34,21 @@ class Akun(private val ctx: Context) {
         else pref.getString("uuid", null) ?: ("and-" + UUID.randomUUID().toString()).also { pref.edit().putString("uuid", it).apply() }
     }
 
+    var errTerakhir: String = ""
+
+    /** Panggil server, coba ulang sampai 3 kali (koneksi lama di HP kadang terputus). */
     fun panggil(aksi: String, em: String = email ?: ""): Kuota {
+        var akhir: Exception? = null
+        for (i in 0 until 3) {
+            try { return panggilSekali(aksi, em) } catch (e: Exception) {
+                akhir = e; errTerakhir = "${e.javaClass.simpleName}: ${e.message ?: ""}".take(160)
+                Thread.sleep(800L * (i + 1))
+            }
+        }
+        throw akhir!!
+    }
+
+    private fun panggilSekali(aksi: String, em: String): Kuota {
         fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
         val url = "$AUTH_URL?aksi=$aksi&app=${enc(APP_ID)}&produk=${enc(PRODUK)}&email=${enc(em)}&perangkat=${enc(perangkat)}"
         var u = URL(url)
@@ -43,6 +57,8 @@ class Akun(private val ctx: Context) {
         while (true) {
             con = u.openConnection() as HttpURLConnection
             con.connectTimeout = 20_000; con.readTimeout = 30_000
+            con.useCaches = false
+            con.setRequestProperty("Connection", "close")
             con.instanceFollowRedirects = true
             val kode = con.responseCode
             if (kode in 300..399 && lompat++ < 5) { u = URL(con.getHeaderField("Location")); con.disconnect(); continue }

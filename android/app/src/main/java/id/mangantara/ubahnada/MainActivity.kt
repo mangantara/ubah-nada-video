@@ -255,7 +255,11 @@ class MainActivity : Activity() {
         if (sibuk) return
         bProses.isEnabled = false; tStatus.text = "Memeriksa jatah…"
         cekKuota(false) { terhubung ->
-            if (!terhubung) { bProses.isEnabled = true; tStatus.text = "Tidak bisa terhubung untuk cek jatah. Periksa internet."; return@cekKuota }
+            if (!terhubung && !beli && sisa <= 0) {
+                bProses.isEnabled = true
+                tStatus.text = "Tidak bisa terhubung untuk cek jatah. Periksa internet.\n(${akun.errTerakhir})"
+                return@cekKuota
+            }
             if (!beli && sisa <= 0) { bProses.isEnabled = true; tStatus.text = ""; tampilKuota(); return@cekKuota }
             jalankan(u)
         }
